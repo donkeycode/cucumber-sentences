@@ -274,18 +274,16 @@ Then(/^I should see the (button|field|element) "([^"]*)"(| disabled)$/) do | ele
     nb_retry = 0
 
     begin
-        if element_type == 'button'
-            if modifier == ' disabled'
-                expect(@current_page.get_button(dom_element_name).when_visible.enabled?).to be false
-            else
-                expect(@current_page.get_button(dom_element_name).visible?).to be true
-            end
+        element = case element_type
+            when 'button' then @current_page.get_button(dom_element_name)
+            when 'field' then @current_page.get_field(dom_element_name)
+            when 'element' then @current_page.get_element_by_name(dom_element_name)
         end
-        if element_type == 'field'
-            expect(@current_page.get_field(dom_element_name).visible?).to be true
-        end
-        if element_type == 'element'
-            expect(@current_page.get_element_by_name(dom_element_name).visible?).to be true
+
+        if modifier == ' disabled'
+            expect(element.when_visible.enabled?).to be false
+        else
+            expect(element.visible?).to be true
         end
     rescue RSpec::Expectations::ExpectationNotMetError
         if nb_retry < 30
